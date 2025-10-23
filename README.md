@@ -193,23 +193,28 @@ git clone git@github.com:ServiceNow/PipelineRL.git
 cd PipelineRL
 ```
 
-Create the environments with dependencies.
+Create a virtual environment and install dependencies using [uv](https://docs.astral.sh/uv/):
 ```bash
-conda create -n pipeline-rl -y python=3.11
-conda run --no-capture-output -n pipeline-rl pip install torch==2.6.0 
-conda run --no-capture-output -n pipeline-rl pip install -e . --no-build-isolation
+# Create virtual environment
+uv venv --python 3.11 --seed
+source .venv/bin/activate
+
+# Install torch first (required for flash-attn build)
+uv pip install torch==2.6.0
+
+# Install remaining dependencies
+uv pip install -e . --no-build-isolation
 ```
 
-By default Pipeline-RL will use the file system as the medium for streaming the generated data to the trainer processes. This works on one node, but the files can get quite large. To use Redis instead you will need to install the Redis server in the same conda environment:
-```bash
-conda install redis-server==7.4.0 -c conda-forge 
-```
+**Note**: Building `flash-attn` requires CUDA toolkit and may take several minutes to compile.
+
+By default Pipeline-RL will use the file system as the medium for streaming the generated data to the trainer processes. This works on one node, but the files can get quite large. To use Redis instead you will need to install the Redis server separately.
 
 ## Run experiments
 
-First, activate the conda environment:
+First, activate the virtual environment:
 ```bash
-conda activate pipeline-rl
+source .venv/bin/activate
 ```
 
 Single node with 8 H100 GPUs:

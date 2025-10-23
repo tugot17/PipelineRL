@@ -1,0 +1,41 @@
+defaults:
+  - base
+  - _self_
+
+# Override model to use Qwen3-0.6B for both vLLM actors and training
+model_path: Qwen/Qwen3-0.6B
+
+# Training configuration
+finetune:
+  seq_length: 4000
+  gradient_accumulation_passes: 1024
+  learning_rate: 1e-6
+  train_batch_size: 1
+  max_train_steps: 10000
+
+# LLM generation parameters
+llm:
+  parameters:
+    max_tokens: 2000
+    temperature: 1.0
+
+test_llm:
+  parameters:
+    max_tokens: 2000
+    temperature: 1.0
+
+# Actor configuration
+actor:
+  rollout_policy: pipelinerl.domains.countdown.generate_countdown_rollout
+  attempts: 8  # Number of rollouts per problem for GRPO
+
+# Dataset configuration
+environment: null
+dataset_loader: pipelinerl.domains.countdown.load_problems
+train_dataset_names:
+  - train
+test_dataset_names:
+  - test
+
+# Evaluation frequency (optional - adjust as needed)
+eval_every_n_versions: 100
